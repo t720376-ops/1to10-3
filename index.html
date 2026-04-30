@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>かぞえて！にこにこサファリ</title>
+    <style>
+        body {
+            font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+            background-color: #fff9db;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+        #game-container {
+            background-color: white;
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 8px solid #ff9f43;
+        }
+        .question-box {
+            background: #fff4e6;
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            border: 3px solid #ffa94d;
+        }
+        #target-number {
+            font-size: 50px;
+            color: #e67e22;
+            font-weight: bold;
+            display: block;
+        }
+        #message { font-size: 20px; font-weight: bold; color: #555; }
+        
+        #stage {
+            height: 100px;
+            font-size: 70px;
+            margin-bottom: 10px;
+        }
+        
+        #item-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            justify-items: center;
+            padding: 20px;
+            background: #fdfaf0;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .apple {
+            font-size: 45px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+        }
+        .apple.eaten { opacity: 0.1; filter: grayscale(1); pointer-events: none; }
+
+        #counter-area {
+            font-size: 20px;
+            color: #2e86de;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        #current-count { font-size: 50px; }
+
+        button {
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 12px 40px;
+            font-size: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #ee5253;
+        }
+        #next-btn { display: none; margin: 0 auto; }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div class="question-box">
+        <span id="target-number">?</span>
+        <div id="message">こ、たべさせて あげてね！</div>
+    </div>
+    
+    <div id="stage">🐘</div>
+    <div id="counter-area">いま：<span id="current-count">0</span></div>
+    
+    <div id="item-container"></div>
+    
+    <button id="next-btn" onclick="startNewQuestion()">つぎの もんだいへ！</button>
+</div>
+
+<script>
+    let currentCount = 0;
+    let targetNumber = 0;
+    const maxApples = 10;
+    
+    const itemContainer = document.getElementById('item-container');
+    const currentCountDisplay = document.getElementById('current-count');
+    const targetDisplay = document.getElementById('target-number');
+    const messageDisplay = document.getElementById('message');
+    const nextBtn = document.getElementById('next-btn');
+    const stage = document.getElementById('stage');
+
+    function startNewQuestion() {
+        targetNumber = Math.floor(Math.random() * 10) + 1;
+        currentCount = 0;
+        
+        targetDisplay.innerText = targetNumber;
+        currentCountDisplay.innerText = currentCount;
+        messageDisplay.innerText = "こ、たべさせて あげてね！";
+        stage.innerText = '🐘';
+        nextBtn.style.display = 'none';
+        itemContainer.style.pointerEvents = 'auto';
+        
+        itemContainer.innerHTML = '';
+        for (let i = 0; i < maxApples; i++) {
+            const apple = document.createElement('div');
+            apple.className = 'apple';
+            apple.innerText = '🍎';
+            apple.onclick = () => eatApple(apple);
+            itemContainer.appendChild(apple);
+        }
+
+        speak(`${targetNumber}こ、たべさせて あげてね！`);
+    }
+
+    function eatApple(element) {
+        if (element.classList.contains('eaten')) return;
+        
+        element.classList.add('eaten');
+        currentCount++;
+        currentCountDisplay.innerText = currentCount;
+
+        speak(currentCount.toString());
+
+        if (currentCount === targetNumber) {
+            finishQuestion();
+        }
+    }
+
+    function finishQuestion() {
+        itemContainer.style.pointerEvents = 'none';
+        messageDisplay.innerText = "せいかい！ ぴったりだね！";
+        stage.innerText = '🐘💕';
+        nextBtn.style.display = 'block';
+        
+        speak("せいかい！ ぴったりだね！");
+    }
+
+    function speak(text) {
+        window.speechSynthesis.cancel();
+        const uttr = new SpeechSynthesisUtterance(text);
+        uttr.lang = 'ja-JP';
+        window.speechSynthesis.speak(uttr);
+    }
+
+    startNewQuestion();
+</script>
+
+</body>
+</html>
